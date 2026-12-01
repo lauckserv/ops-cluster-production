@@ -73,6 +73,7 @@ ingress:
 
 persistence:
   data:
+    forceRename: mealie-data
     globalMounts:
       - readOnly: false
         path: /app/data/

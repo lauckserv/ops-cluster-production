@@ -71,6 +71,7 @@ ingress:
     className: nginx
 persistence:
   data:
+    forceRename: homepage-data
     globalMounts:
       - readOnly: false
         path: /app/config

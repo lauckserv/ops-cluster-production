@@ -42,6 +42,7 @@ ingress:
 
 persistence:
   data:
+    forceRename: nodered-data
     enabled: true
     accessMode: ReadWriteMany
     size: 5Gi
