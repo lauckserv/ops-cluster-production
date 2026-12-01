@@ -27,6 +27,16 @@
       "matchPackageNames": ["mariadb", "postgres", "elasticsearch", "temporalio/**", "vault"],
       "matchUpdateTypes": ["major", "minor"],
       "dependencyDashboardApproval": true
+    },
+    {
+      "description": "MariaDB: LTS series only. Add the next LTS here when it is released",
+      "matchPackageNames": ["mariadb"],
+      "allowedVersions": "/^(11[.]8|12[.]3)([.-]|$)/"
+    },
+    {
+      "description": "nginx: stable series only (even minor version)",
+      "matchPackageNames": ["nginx"],
+      "allowedVersions": "/^1[.][0-9]*[02468][.]/"
     }
   ]
 }
