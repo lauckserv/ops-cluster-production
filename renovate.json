@@ -1,0 +1,37 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "timezone": "America/New_York",
+  "schedule": ["before 6am on monday"],
+  "prConcurrentLimit": 10,
+  "minimumReleaseAge": "3 days",
+  "kubernetes": {
+    "managerFilePatterns": ["/^apps/.+/templates/.+[.]ya?ml$/"]
+  },
+  "packageRules": [
+    {
+      "description": "app-template and common are released together",
+      "matchManagers": ["helmv3"],
+      "matchPackageNames": ["app-template", "common"],
+      "groupName": "bjw-s charts"
+    },
+    {
+      "description": "Major chart upgrades need values changes: require dashboard approval",
+      "matchManagers": ["helmv3"],
+      "matchPackageNames": ["app-template", "common"],
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Upgrade all WordPress sites together",
+      "matchPackageNames": ["wordpress"],
+      "groupName": "wordpress"
+    },
+    {
+      "description": "May need data migrations: require dashboard approval",
+      "matchPackageNames": ["mariadb", "postgres", "elasticsearch", "temporalio/**", "vault"],
+      "matchUpdateTypes": ["major", "minor"],
+      "dependencyDashboardApproval": true
+    }
+  ]
+}
