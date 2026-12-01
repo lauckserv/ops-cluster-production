@@ -10,25 +10,17 @@
   },
   "packageRules": [
     {
-      "description": "app-template and common are released together",
-      "matchManagers": ["helmv3"],
-      "matchPackageNames": ["app-template", "common"],
-      "matchUpdateTypes": ["minor", "patch"],
-      "groupName": "bjw-s charts"
+      "description": "One PR per app, so a bad update only affects one app. The name is the third path segment: apps/<category>/<app>",
+      "matchFileNames": ["apps/**"],
+      "additionalBranchPrefix": "{{lookup (split packageFileDir '/') 2}}-",
+      "commitMessageSuffix": "({{lookup (split packageFileDir '/') 2}})"
     },
     {
-      "description": "Major chart upgrades can rename PVCs: one PR per app, after dashboard approval",
+      "description": "Major chart upgrades can rename PVCs: require dashboard approval",
       "matchManagers": ["helmv3"],
       "matchPackageNames": ["app-template", "common"],
       "matchUpdateTypes": ["major"],
-      "additionalBranchPrefix": "{{parentDir}}-",
-      "commitMessageSuffix": "({{parentDir}})",
       "dependencyDashboardApproval": true
-    },
-    {
-      "description": "Upgrade all WordPress sites together",
-      "matchPackageNames": ["wordpress"],
-      "groupName": "wordpress"
     },
     {
       "description": "May need data migrations: require dashboard approval",
