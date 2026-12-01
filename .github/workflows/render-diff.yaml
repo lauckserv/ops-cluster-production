@@ -1,0 +1,59 @@
+name: Rendered diff
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions: {}
+
+concurrency:
+  group: render-diff-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  render-diff:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      # The PR merged into its base; HEAD^1 is the base.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: azure/setup-helm@v5
+        with:
+          version: v3.18.4
+      - name: Render and compare
+        env:
+          ALLOW_SELECTOR_CHANGE: ${{ contains(github.event.pull_request.labels.*.name, 'allow-selector-change') }}
+        run: |
+          mkdir "$RUNNER_TEMP/base"
+          git archive HEAD^1 apps | tar x -C "$RUNNER_TEMP/base"
+          bash .github/scripts/render-diff.sh "$RUNNER_TEMP/base" "$PWD" "$RUNNER_TEMP/rendered-diff"
+      - name: Show report in the job summary
+        if: always()
+        run: cat "$RUNNER_TEMP/rendered-diff/report.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rendered-diff
+          path: ${{ runner.temp }}/rendered-diff
+
+  # Separate job so that the write token is never available to code from the PR.
+  comment:
+    needs: render-diff
+    if: ${{ !cancelled() && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: rendered-diff
+      - name: Create or update the comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: gh pr comment "$PR" --body-file report.md --edit-last --create-if-none

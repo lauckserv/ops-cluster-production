@@ -1,0 +1,51 @@
+{{- if eq .Values.mode "check" }}
+{{- $old := (include "compare.parse" (.Files.Get "old.yaml") | fromJson).docs }}
+{{- $new := (include "compare.parse" (.Files.Get "new.yaml") | fromJson).docs }}
+{{- $problems := list }}
+{{- range $key, $o := $old }}
+  {{- $ospec := default dict $o.spec }}
+  {{- $n := get $new $key }}
+  {{- if not $n }}
+    {{- if eq $o.kind "PersistentVolumeClaim" }}
+      {{- $problems = append $problems (printf "DATA %s is removed or renamed" $key) }}
+    {{- else if and (eq $o.kind "StatefulSet") $ospec.volumeClaimTemplates }}
+      {{- $problems = append $problems (printf "DATA %s has volumeClaimTemplates and is removed or renamed" $key) }}
+    {{- else }}
+      {{- $problems = append $problems (printf "NOTE %s is removed or renamed" $key) }}
+    {{- end }}
+  {{- else }}
+    {{- $nspec := default dict $n.spec }}
+    {{- if eq $o.kind "PersistentVolumeClaim" }}
+      {{- range $field := list "storageClassName" "accessModes" "volumeName" "selector" }}
+        {{- if ne (toJson (get $ospec $field)) (toJson (get $nspec $field)) }}
+          {{- $problems = append $problems (printf "DATA %s changes immutable field %s" $key $field) }}
+        {{- end }}
+      {{- end }}
+    {{- end }}
+    {{- if has $o.kind (list "Deployment" "StatefulSet" "DaemonSet") }}
+      {{- if ne (toJson $ospec.selector) (toJson $nspec.selector) }}
+        {{- $problems = append $problems (printf "SELECTOR %s changes its immutable selector" $key) }}
+      {{- end }}
+    {{- end }}
+    {{- if eq $o.kind "StatefulSet" }}
+      {{- range $field := list "serviceName" "volumeClaimTemplates" }}
+        {{- if ne (toJson (get $ospec $field)) (toJson (get $nspec $field)) }}
+          {{- $problems = append $problems (printf "DATA %s changes immutable field %s" $key $field) }}
+        {{- end }}
+      {{- end }}
+    {{- end }}
+    {{- if has $o.kind (list "Deployment" "StatefulSet" "DaemonSet" "CronJob") }}
+      {{- $after := (include "compare.claims" $n | fromJson).names }}
+      {{- range $claim := (include "compare.claims" $o | fromJson).names }}
+        {{- if not (has $claim $after) }}
+          {{- $problems = append $problems (printf "DATA %s no longer mounts PVC %s" $key $claim) }}
+        {{- end }}
+      {{- end }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+problems:
+{{- range $problems }}
+- {{ . }}
+{{- end }}
+{{- end }}

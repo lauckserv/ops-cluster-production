@@ -1,0 +1,4 @@
+apiVersion: v2
+name: compare-chart
+description: Not deployed. Used by render-diff.sh to parse and compare rendered manifests.
+version: 0.1.0
