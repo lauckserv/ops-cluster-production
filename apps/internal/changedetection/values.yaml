@@ -71,6 +71,7 @@ ingress:
     className: nginx
 persistence:
   data:
+    forceRename: changedetection-data
     globalMounts:
       - readOnly: false
         path: /datastore

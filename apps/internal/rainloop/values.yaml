@@ -39,6 +39,7 @@ ingress:
 
 persistence:
   config:
+    forceRename: rainloop-config
     enabled: true
     accessMode: ReadWriteMany
     path: /rainloop/data

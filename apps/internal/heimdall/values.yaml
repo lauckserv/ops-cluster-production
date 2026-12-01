@@ -42,6 +42,7 @@ ingress:
 
 persistence:
   config:
+    forceRename: heimdall-config
     enabled: true
     accessMode: ReadWriteMany
     path: config

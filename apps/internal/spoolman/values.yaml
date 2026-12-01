@@ -72,6 +72,7 @@ ingress:
     className: nginx
 persistence:
   data:
+    forceRename: spoolman-data
     globalMounts:
       - readOnly: false
         path: /home/app/.local/share/spoolman
