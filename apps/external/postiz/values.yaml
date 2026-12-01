@@ -21,7 +21,7 @@ postiz:
         postiz:
           image:
             repository: ghcr.io/gitroomhq/postiz-app
-            tag: latest
+            tag: v2.26.1
             pullPolicy: Always
           env:
             # === Required Settings ===
