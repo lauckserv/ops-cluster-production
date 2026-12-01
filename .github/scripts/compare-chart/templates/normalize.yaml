@@ -1,0 +1,6 @@
+{{- if eq .Values.mode "normalize" }}
+{{- range $key, $obj := (include "compare.parse" (.Files.Get .Values.file) | fromJson).docs }}
+---
+{{ toYaml $obj }}
+{{- end }}
+{{- end }}
