@@ -162,7 +162,7 @@ postiz:
         postgres:
           image:
             repository: postgres
-            tag: "17-alpine"
+            tag: "19-alpine"
             pullPolicy: IfNotPresent
           env:
             POSTGRES_DB: postiz
@@ -271,7 +271,7 @@ postiz:
         temporal-postgresql:
           image:
             repository: postgres
-            tag: "16-alpine"
+            tag: "19-alpine"
             pullPolicy: IfNotPresent
           env:
             # Internal-only (ClusterIP), matches upstream Postiz compose defaults.
