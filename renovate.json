@@ -5,6 +5,7 @@
   "schedule": ["before 6am on monday"],
   "prConcurrentLimit": 10,
   "minimumReleaseAge": "3 days",
+  "reviewersFromCodeOwners": true,
   "kubernetes": {
     "managerFilePatterns": ["/^apps/.+/templates/.+[.]ya?ml$/"]
   },
