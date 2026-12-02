@@ -6,7 +6,7 @@ controllers:
         image:
           repository: proget.inedo.com/productimages/inedo/proget
           pullPolicy: IfNotPresent
-          tag: 22.0.30
+          tag: 22.0.31
         strategy:
         type: Recreate
         envFrom:
