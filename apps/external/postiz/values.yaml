@@ -227,7 +227,7 @@ postiz:
         temporal-elasticsearch:
           image:
             repository: elasticsearch
-            tag: "7.17.27"
+            tag: "7.17.28"
             pullPolicy: IfNotPresent
           env:
             cluster.routing.allocation.disk.threshold_enabled: "true"
