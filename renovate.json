@@ -40,6 +40,12 @@
       "allowedVersions": "/^1[.][0-9]*[02468][.]/"
     },
     {
+      "description": "CI must render charts with the same Helm major version as Argo CD, which bundles Helm 3",
+      "matchFileNames": [".github/workflows/**"],
+      "matchPackageNames": ["helm"],
+      "allowedVersions": "<4"
+    },
+    {
       "description": "Kubernetes apiVersions depend on what the cluster serves, which Renovate cannot see",
       "matchDatasources": ["kubernetes-api"],
       "enabled": false
