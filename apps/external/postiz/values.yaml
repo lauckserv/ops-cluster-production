@@ -338,7 +338,7 @@ postiz:
         temporal-ui:
           image:
             repository: temporalio/ui
-            tag: "2.34.0"
+            tag: "2.58.1"
             pullPolicy: IfNotPresent
           env:
             TEMPORAL_ADDRESS: "postiz-temporal:7233"
