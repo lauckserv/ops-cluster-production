@@ -6,7 +6,7 @@ controllers:
         image:
           repository: ghcr.io/linuxserver/wikijs
           pullPolicy: IfNotPresent
-          tag: 2.5.308
+          tag: 2.5.317
         strategy:
           type: Recreate
         env:
