@@ -16,7 +16,7 @@ spec:
           restartPolicy: Never
           containers:
             - name: cron
-              image: curlimages/curl:8.11.1
+              image: curlimages/curl:8.23.0
               args:
                 - -fsS
                 - --max-time
