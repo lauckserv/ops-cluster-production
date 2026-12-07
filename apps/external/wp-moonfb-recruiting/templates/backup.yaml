@@ -29,7 +29,7 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: dump
-              image: mariadb:12.3.3
+              image: mariadb:12.3.4
               command:
                 - bash
                 - -c
