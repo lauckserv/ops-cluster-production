@@ -33,23 +33,11 @@ mildlyimpressivelinks:
             pullPolicy: IfNotPresent
           args: ["--migrate"]
           env:
-            <<: &db-creds
-              POSTGRES_USER:
-                valueFrom:
-                  secretKeyRef:
-                    name: mildlyimpressivelinks-secrets
-                    key: POSTGRES_USER
-              POSTGRES_PASSWORD:
-                valueFrom:
-                  secretKeyRef:
-                    name: mildlyimpressivelinks-secrets
-                    key: POSTGRES_PASSWORD
-              POSTGRES_DB:
-                valueFrom:
-                  secretKeyRef:
-                    name: mildlyimpressivelinks-secrets
-                    key: POSTGRES_DB
-            ConnectionStrings__Default: &db-connstring "Host=mildlyimpressivelinks-postgres;Database=$(POSTGRES_DB);Username=$(POSTGRES_USER);Password=$(POSTGRES_PASSWORD);GssEncryptionMode=Disable"
+            ConnectionStrings__Default: &db-connstring
+              valueFrom:
+                secretKeyRef:
+                  name: mildlyimpressivelinks-secrets
+                  key: ConnectionStrings__Default
           securityContext:
             readOnlyRootFilesystem: true
             allowPrivilegeEscalation: false
@@ -63,7 +51,6 @@ mildlyimpressivelinks:
             tag: 0.1.0
             pullPolicy: IfNotPresent
           env:
-            <<: *db-creds
             ConnectionStrings__Default: *db-connstring
             App__BaseUrl: "https://mildlyimpressive.link"
             App__TrustAllProxies: "true"
@@ -137,7 +124,21 @@ mildlyimpressivelinks:
             tag: "17-alpine"
             pullPolicy: IfNotPresent
           env:
-            <<: *db-creds
+            POSTGRES_USER:
+              valueFrom:
+                secretKeyRef:
+                  name: mildlyimpressivelinks-secrets
+                  key: POSTGRES_USER
+            POSTGRES_PASSWORD:
+              valueFrom:
+                secretKeyRef:
+                  name: mildlyimpressivelinks-secrets
+                  key: POSTGRES_PASSWORD
+            POSTGRES_DB:
+              valueFrom:
+                secretKeyRef:
+                  name: mildlyimpressivelinks-secrets
+                  key: POSTGRES_DB
             PGDATA: /var/lib/postgresql/data/pgdata
           probes:
             liveness: &pgprobe
