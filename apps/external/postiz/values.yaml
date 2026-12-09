@@ -81,8 +81,16 @@ postiz:
             DISCORD_CLIENT_ID: ""
             DISCORD_CLIENT_SECRET: ""
             DISCORD_BOT_TOKEN_ID: ""
-            SLACK_ID: ""
-            SLACK_SECRET: ""
+            SLACK_ID:
+              valueFrom:
+                secretKeyRef:
+                  name: postiz-secrets
+                  key: SLACK_ID
+            SLACK_SECRET:
+              valueFrom:
+                secretKeyRef:
+                  name: postiz-secrets
+                  key: SLACK_SECRET
             SLACK_SIGNING_SECRET: ""
             MASTODON_URL: "https://mastodon.social"
             MASTODON_CLIENT_ID: ""
