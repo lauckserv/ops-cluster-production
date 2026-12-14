@@ -38,7 +38,7 @@ jobs:
       - name: Show report in the job summary
         if: always()
         run: cat "$RUNNER_TEMP/rendered-diff/report.md" >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: rendered-diff
@@ -52,7 +52,7 @@ jobs:
     permissions:
       pull-requests: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: rendered-diff
       - name: Create or update the comment
