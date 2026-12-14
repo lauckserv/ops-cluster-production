@@ -36,7 +36,7 @@ controllers:
         image:
           repository: ghcr.io/mealie-recipes/mealie
           pullPolicy: IfNotPresent
-          tag: v3.32.0
+          tag: v3.33.0
         env:
           ALLOW_SIGNUP: "false"
           TZ: America/New_York
