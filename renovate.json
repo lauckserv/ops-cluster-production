@@ -1,54 +1,85 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended"],
-  "timezone": "America/New_York",
-  "schedule": ["before 6am on monday"],
-  "prConcurrentLimit": 10,
+  "extends": [
+    "config:recommended"
+  ],
+  "prConcurrentLimit": 30,
   "minimumReleaseAge": "3 days",
   "minimumReleaseAgeBehaviour": "timestamp-optional",
   "reviewersFromCodeOwners": true,
+  "prHourlyLimit": 0,
   "kubernetes": {
-    "managerFilePatterns": ["/^apps/.+/templates/.+[.]ya?ml$/"]
+    "managerFilePatterns": [
+      "/^apps/.+/templates/.+[.]ya?ml$/"
+    ]
   },
   "packageRules": [
     {
       "description": "One PR per app, so a bad update only affects one app. The name is the third path segment: apps/<category>/<app>",
-      "matchFileNames": ["apps/**"],
+      "matchFileNames": [
+        "apps/**"
+      ],
       "additionalBranchPrefix": "{{lookup (split packageFileDir '/') 2}}-",
       "commitMessageSuffix": "({{lookup (split packageFileDir '/') 2}})"
     },
     {
       "description": "Major chart upgrades can rename PVCs: require dashboard approval",
-      "matchManagers": ["helmv3"],
-      "matchPackageNames": ["app-template", "common"],
-      "matchUpdateTypes": ["major"],
+      "matchManagers": [
+        "helmv3"
+      ],
+      "matchPackageNames": [
+        "app-template",
+        "common"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
       "dependencyDashboardApproval": true
     },
     {
       "description": "May need data migrations: require dashboard approval",
-      "matchPackageNames": ["mariadb", "postgres", "elasticsearch", "temporalio/**", "vault"],
-      "matchUpdateTypes": ["major", "minor"],
+      "matchPackageNames": [
+        "mariadb",
+        "postgres",
+        "elasticsearch",
+        "temporalio/**",
+        "vault"
+      ],
+      "matchUpdateTypes": [
+        "major",
+        "minor"
+      ],
       "dependencyDashboardApproval": true
     },
     {
       "description": "MariaDB: LTS series only. Add the next LTS here when it is released",
-      "matchPackageNames": ["mariadb"],
+      "matchPackageNames": [
+        "mariadb"
+      ],
       "allowedVersions": "/^(11[.]8|12[.]3)([.-]|$)/"
     },
     {
       "description": "nginx: stable series only (even minor version)",
-      "matchPackageNames": ["nginx"],
+      "matchPackageNames": [
+        "nginx"
+      ],
       "allowedVersions": "/^1[.][0-9]*[02468][.]/"
     },
     {
       "description": "CI must render charts with the same Helm major version as Argo CD, which bundles Helm 3",
-      "matchFileNames": [".github/workflows/**"],
-      "matchPackageNames": ["helm"],
+      "matchFileNames": [
+        ".github/workflows/**"
+      ],
+      "matchPackageNames": [
+        "helm"
+      ],
       "allowedVersions": "<4"
     },
     {
       "description": "Kubernetes apiVersions depend on what the cluster serves, which Renovate cannot see",
-      "matchDatasources": ["kubernetes-api"],
+      "matchDatasources": [
+        "kubernetes-api"
+      ],
       "enabled": false
     }
   ]
