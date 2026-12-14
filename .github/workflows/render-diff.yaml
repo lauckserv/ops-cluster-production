@@ -3,15 +3,19 @@ name: Rendered diff
 on:
   pull_request:
     types: [opened, synchronize, reopened, labeled, unlabeled]
+  # Required checks must report in the merge queue. The diff is a review aid for
+  # the PR, so the jobs are skipped there; a skipped job satisfies a required check.
+  merge_group:
 
 permissions: {}
 
 concurrency:
-  group: render-diff-${{ github.event.pull_request.number }}
+  group: render-diff-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   render-diff:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -43,7 +47,7 @@ jobs:
   # Separate job so that the write token is never available to code from the PR.
   comment:
     needs: render-diff
-    if: ${{ !cancelled() && github.event.pull_request.head.repo.full_name == github.repository }}
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-latest
     permissions:
       pull-requests: write
