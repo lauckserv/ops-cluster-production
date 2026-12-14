@@ -16,5 +16,5 @@ jobs:
           persist-credentials: false
       - uses: azure/setup-helm@v5
         with:
-          version: v3.18.4
+          version: v3.22.2
       - run: bash .github/scripts/check-charts.sh
