@@ -27,7 +27,7 @@ jobs:
           persist-credentials: false
       - uses: azure/setup-helm@v5
         with:
-          version: v3.22.2
+          version: v4.3.3
       - name: Render and compare
         env:
           ALLOW_SELECTOR_CHANGE: ${{ contains(github.event.pull_request.labels.*.name, 'allow-selector-change') }}
