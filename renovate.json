@@ -10,7 +10,8 @@
   "prHourlyLimit": 0,
   "kubernetes": {
     "managerFilePatterns": [
-      "/^apps/.+/templates/.+[.]ya?ml$/"
+      "/^apps/.+/templates/.+[.]ya?ml$/",
+      "/^mildlyimpressive/.+/templates/.+[.]ya?ml$/"
     ]
   },
   "packageRules": [
@@ -21,6 +22,14 @@
       ],
       "additionalBranchPrefix": "{{lookup (split packageFileDir '/') 2}}-",
       "commitMessageSuffix": "({{lookup (split packageFileDir '/') 2}})"
+    },
+    {
+      "description": "The same for the new clusters: mildlyimpressive/<cluster>/<app>. The cluster is included because an app can be in both places while it moves",
+      "matchFileNames": [
+        "mildlyimpressive/**"
+      ],
+      "additionalBranchPrefix": "{{lookup (split packageFileDir '/') 1}}-{{lookup (split packageFileDir '/') 2}}-",
+      "commitMessageSuffix": "({{lookup (split packageFileDir '/') 1}} {{lookup (split packageFileDir '/') 2}})"
     },
     {
       "description": "Major chart upgrades can rename PVCs: require dashboard approval",

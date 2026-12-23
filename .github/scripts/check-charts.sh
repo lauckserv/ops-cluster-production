@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build dependencies from Chart.lock and render every chart under apps/.
+# Build dependencies from Chart.lock and render every chart under apps/ and mildlyimpressive/.
 # Fails if a Chart.lock is out of sync with its Chart.yaml or a chart does not render.
 set -euo pipefail
 
@@ -8,7 +8,7 @@ i=0
 while read -r url; do
   helm repo add "repo$i" "$url" >/dev/null
   i=$((i + 1))
-done < <(find apps -name Chart.yaml -exec sed -nE 's/^[[:space:]]*-?[[:space:]]*repository:[[:space:]]*"?(https:[^"[:space:]]+)"?.*/\1/p' {} + | sort -u)
+done < <(find apps mildlyimpressive -name Chart.yaml -exec sed -nE 's/^[[:space:]]*-?[[:space:]]*repository:[[:space:]]*"?(https:[^"[:space:]]+)"?.*/\1/p' {} + | sort -u)
 
 failed=0
 while read -r chart; do
@@ -23,6 +23,6 @@ while read -r chart; do
     echo "$out"
     failed=1
   fi
-done < <(find apps -name Chart.yaml -not -path '*/charts/*' | sort)
+done < <(find apps mildlyimpressive -name Chart.yaml -not -path '*/charts/*' | sort)
 
 exit "$failed"

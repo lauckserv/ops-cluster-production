@@ -21,7 +21,7 @@ i=0
 while read -r url; do
   helm repo add "repo$i" "$url" >/dev/null
   i=$((i + 1))
-done < <(find "$base/apps" "$head/apps" -name Chart.yaml -exec sed -nE 's/^[[:space:]]*-?[[:space:]]*repository:[[:space:]]*"?(https:[^"[:space:]]+)"?.*/\1/p' {} + | sort -u)
+done < <(find "$base" "$head" \( -path "*/apps/*" -o -path "*/mildlyimpressive/*" \) -name Chart.yaml -exec sed -nE 's/^[[:space:]]*-?[[:space:]]*repository:[[:space:]]*"?(https:[^"[:space:]]+)"?.*/\1/p' {} + | sort -u)
 
 # render CHART_DIR OUTPUT: an absent chart renders as an empty file.
 render() {
@@ -44,7 +44,7 @@ error() {
   echo "FAIL  $1: $2"
 }
 
-charts=$(for d in "$base" "$head"; do (cd "$d" && find apps -name Chart.yaml -not -path '*/charts/*' -exec dirname {} \;); done | sort -u)
+charts=$(for d in "$base" "$head"; do (cd "$d" && find . \( -path "./apps/*" -o -path "./mildlyimpressive/*" \) -name Chart.yaml -not -path '*/charts/*' -exec dirname {} \; | sed 's|^[.]/||'); done | sort -u)
 for chart in $charts; do
   if [ -d "$base/$chart" ] && [ -d "$head/$chart" ] && diff -rq "$base/$chart" "$head/$chart" >/dev/null; then
     continue
