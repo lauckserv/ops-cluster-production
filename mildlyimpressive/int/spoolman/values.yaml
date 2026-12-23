@@ -1,5 +1,11 @@
 app-template:
   defaultPodOptions:
+    annotations:
+      # A consistent copy of the database, for the nightly backup.
+      k8up.io/backupcommand: >-
+        python -c 'import sqlite3, sys;
+        sys.stdout.buffer.write(sqlite3.connect("/home/app/.local/share/spoolman/spoolman.db").serialize())'
+      k8up.io/file-extension: .db
     automountServiceAccountToken: false
     # Kubernetes would set SPOOLMAN_PORT, which Spoolman reads as its own setting.
     enableServiceLinks: false

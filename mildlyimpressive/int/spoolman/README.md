@@ -1,7 +1,21 @@
 # Spoolman on int
 
-Everything is in one SQLite database, on the app's volume. Spoolman backs it up
-every day to `backups/` on the same volume.
+Everything is in one SQLite database, on the app's volume. The nightly backup of
+`int` has the volume, and separately a consistent copy of the database.
+
+## Restoring the database
+
+Spoolman can keep running. From `mildlyimpressive/app-backup` in `ops-infra-argo`:
+
+```bash
+export KUBECONFIG=~/.kube/int.yaml
+./restic.sh spoolman snapshots --host spoolman --path /spoolman-main.db
+./restic.sh spoolman dump --host spoolman --path /spoolman-main.db \
+  latest /spoolman-main.db > spoolman.db   # or an ID in place of latest
+```
+
+Then load that file as in step 3 below, where `NEW` is `~/.kube/int.yaml` and `data` is
+`/home/app/.local/share/spoolman`.
 
 ## Moving it from the old cluster
 
