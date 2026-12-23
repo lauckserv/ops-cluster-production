@@ -68,6 +68,11 @@
       "allowedVersions": "/^(11[.]8|12[.]3)([.-]|$)/"
     },
     {
+      "description": "Wiki.js 3 needs PostgreSQL and a migration: stay on version 2",
+      "matchPackageNames": ["ghcr.io/requarks/wiki"],
+      "allowedVersions": "<3"
+    },
+    {
       "description": "nginx: stable series only (even minor version)",
       "matchPackageNames": [
         "nginx"
