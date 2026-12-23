@@ -20,7 +20,12 @@ export KUBECONFIG=~/.kube/int.yaml
 Then load only that file:
 
 ```bash
-kubectl -n mealie exec -i deploy/mealie -- sh -c 'cat > /tmp/restore.db' < mealie.db
+size=$(stat -c %s mealie.db)
+sum=$(sha256sum < mealie.db | cut -c1-64)
+(cat mealie.db; sleep 10) |
+  kubectl -n mealie exec -i deploy/mealie -- env size=$size sum=$sum sh -ec '
+  head -c $size > /tmp/restore.db
+  echo "$sum  /tmp/restore.db" | sha256sum -c' &&
 kubectl -n mealie exec deploy/mealie -- python -c "
 import sqlite3
 old = sqlite3.connect('/tmp/restore.db')
@@ -28,9 +33,12 @@ new = sqlite3.connect('/app/data/mealie.db')
 old.backup(new)
 print(new.execute('pragma integrity_check').fetchone()[0])
 print(new.execute('select count(*) from recipes').fetchone()[0], 'recipes')
-"
+" &&
 kubectl -n mealie rollout restart deploy/mealie
 ```
+
+`kubectl exec` can lose the end of a file when its input closes, so this keeps the input
+open and checks the checksum. If that fails, nothing is replaced: run it again.
 
 ## Moving it from the old cluster
 
