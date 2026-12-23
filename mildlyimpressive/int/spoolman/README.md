@@ -45,8 +45,13 @@ those changes would be left behind.
 3. Load it into the new one. This replaces everything in it.
 
    ```bash
-   kubectl --kubeconfig $NEW -n spoolman exec -i deploy/spoolman -- \
-     sh -c 'cat > /tmp/restore.db' < spoolman.db
+   size=$(stat -c %s spoolman.db)
+   sum=$(sha256sum < spoolman.db | cut -c1-64)
+   (cat spoolman.db; sleep 10) |
+     kubectl --kubeconfig $NEW -n spoolman exec -i deploy/spoolman -- \
+     env size=$size sum=$sum sh -ec '
+     head -c $size > /tmp/restore.db
+     echo "$sum  /tmp/restore.db" | sha256sum -c' &&
    kubectl --kubeconfig $NEW -n spoolman exec deploy/spoolman -- python -c "
    import sqlite3
    old = sqlite3.connect('/tmp/restore.db')
@@ -54,10 +59,13 @@ those changes would be left behind.
    old.backup(new)
    print(new.execute('pragma integrity_check').fetchone()[0])
    print(new.execute('select count(*) from spool').fetchone()[0], 'spools')
-   "
-   kubectl --kubeconfig $NEW -n spoolman rollout restart deploy/spoolman
+   " &&
+   kubectl --kubeconfig $NEW -n spoolman rollout restart deploy/spoolman &&
    kubectl --kubeconfig $NEW -n spoolman rollout status deploy/spoolman
    ```
+
+   `kubectl exec` can lose the end of a file when its input closes, so this keeps the input
+   open and checks the checksum. If that fails, nothing is replaced: run it again.
 
    It prints `ok` and the number of spools. Then compare both, which must print
    `same` 4 times:

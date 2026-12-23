@@ -63,19 +63,26 @@ left behind.
 3. Load it into the new one. This replaces everything in it.
 
    ```bash
-   kubectl --kubeconfig $NEW -n $app exec -i deploy/$app -- \
-     sh -c 'cat > /wiki/data/incoming.sqlite' < wiki.sqlite
-   kubectl --kubeconfig $NEW -n $app exec deploy/$app -- sh -ec '
+   size=$(stat -c %s wiki.sqlite)
+   sum=$(sha256sum < wiki.sqlite | cut -c1-64)
+   (cat wiki.sqlite; sleep 10) |
+     kubectl --kubeconfig $NEW -n $app exec -i deploy/$app -- \
+     env size=$size sum=$sum sh -ec '
      cd /wiki/data
+     head -c $size > incoming.sqlite
+     echo "$sum  incoming.sqlite" | sha256sum -c
      test "$(sqlite3 incoming.sqlite "pragma integrity_check")" = ok
      sqlite3 incoming.sqlite "select count(*) from pages"
      rm -rf db.sqlite-* cache/*
-     mv incoming.sqlite db.sqlite'
-   kubectl --kubeconfig $NEW -n $app rollout restart deploy/$app
+     mv incoming.sqlite db.sqlite' &&
+   kubectl --kubeconfig $NEW -n $app rollout restart deploy/$app &&
    kubectl --kubeconfig $NEW -n $app rollout status deploy/$app
    ```
 
-   It prints the number of pages. Then compare the pages, their history and the files,
+   `kubectl exec` can lose the end of a file when its input closes, so this keeps the
+   input open and checks the checksum. If that fails, nothing is replaced: run it again.
+
+   It prints `incoming.sqlite: OK` and the number of pages. Then compare the pages, their history and the files,
    which must print `same`:
 
    ```bash
