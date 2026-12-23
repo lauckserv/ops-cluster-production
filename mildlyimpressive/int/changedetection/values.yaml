@@ -18,7 +18,7 @@ app-template:
         main:
           image:
             repository: ghcr.io/dgtlmoon/changedetection.io
-            tag: 0.71.4
+            tag: 0.71.5
           env:
             TZ: America/New_York
             # The default, DEBUG, logs every step of every check.
