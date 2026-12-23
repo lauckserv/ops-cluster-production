@@ -1,0 +1,79 @@
+app-template:
+  defaultPodOptions:
+    automountServiceAccountToken: false
+    # Kubernetes would set SPOOLMAN_PORT, which Spoolman reads as its own setting.
+    enableServiceLinks: false
+    securityContext:
+      runAsNonRoot: true
+      runAsUser: 1000
+      runAsGroup: 1000
+      fsGroup: 1000
+      fsGroupChangePolicy: OnRootMismatch
+      seccompProfile:
+        type: RuntimeDefault
+  controllers:
+    main:
+      # The volume can only be used by one pod at a time.
+      strategy: Recreate
+      containers:
+        main:
+          image:
+            repository: ghcr.io/donkie/spoolman
+            tag: 0.27.1
+          env:
+            TZ: America/New_York
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 20m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
+          probes:
+            liveness: &probe
+              enabled: true
+              custom: true
+              spec:
+                httpGet:
+                  path: /api/v1/health
+                  port: 8000
+                periodSeconds: 10
+                timeoutSeconds: 5
+                failureThreshold: 3
+            readiness: *probe
+            startup:
+              enabled: true
+              custom: true
+              spec:
+                httpGet:
+                  path: /api/v1/health
+                  port: 8000
+                periodSeconds: 5
+                timeoutSeconds: 5
+                failureThreshold: 60
+  service:
+    main:
+      controller: main
+      ports:
+        http:
+          port: 8000
+  ingress:
+    main:
+      hosts:
+        - host: spoolman.lauckserv.net
+          paths:
+            - path: /
+              service:
+                identifier: main
+                port: http
+  persistence:
+    data:
+      type: persistentVolumeClaim
+      storageClass: truenas-iscsi
+      accessMode: ReadWriteOnce
+      size: 2Gi
+      globalMounts:
+        - path: /home/app/.local/share/spoolman

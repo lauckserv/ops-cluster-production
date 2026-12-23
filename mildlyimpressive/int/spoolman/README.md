@@ -1,0 +1,71 @@
+# Spoolman on int
+
+Everything is in one SQLite database, on the app's volume. Spoolman backs it up
+every day to `backups/` on the same volume.
+
+## Moving it from the old cluster
+
+The old one keeps running until the DNS record changes, so going back is easy.
+Don't print or change anything in Spoolman from step 2 until the end of step 4:
+those changes would be left behind.
+
+1. Wait until the new, empty one runs:
+
+   ```bash
+   export OLD=<kubeconfig of the old cluster>
+   export NEW=~/.kube/int.yaml
+   kubectl --kubeconfig $OLD -n spoolman get pods
+   kubectl --kubeconfig $NEW -n spoolman get pods,pvc,ingress
+   ```
+
+2. Back up the old database and download it:
+
+   ```bash
+   data=/home/app/.local/share/spoolman
+   curl -X POST https://spoolman.lauckserv.net/api/v1/backup; echo
+   kubectl --kubeconfig $OLD -n spoolman exec deploy/spoolman -- \
+     cat $data/backups/spoolman.db > spoolman.db
+   ls -l spoolman.db
+   ```
+
+3. Load it into the new one. This replaces everything in it.
+
+   ```bash
+   kubectl --kubeconfig $NEW -n spoolman exec -i deploy/spoolman -- \
+     sh -c 'cat > /tmp/restore.db' < spoolman.db
+   kubectl --kubeconfig $NEW -n spoolman exec deploy/spoolman -- python -c "
+   import sqlite3
+   old = sqlite3.connect('/tmp/restore.db')
+   new = sqlite3.connect('$data/spoolman.db')
+   old.backup(new)
+   print(new.execute('pragma integrity_check').fetchone()[0])
+   print(new.execute('select count(*) from spool').fetchone()[0], 'spools')
+   "
+   kubectl --kubeconfig $NEW -n spoolman rollout restart deploy/spoolman
+   kubectl --kubeconfig $NEW -n spoolman rollout status deploy/spoolman
+   ```
+
+   It prints `ok` and the number of spools. Then compare both, which must print
+   `same` 4 times:
+
+   ```bash
+   for t in vendor filament 'spool?allow_archived=true' setting/; do
+     url=https://spoolman.lauckserv.net/api/v1/$t
+     a=$(curl -sf --resolve spoolman.lauckserv.net:443:192.168.222.254 "$url")
+     b=$(curl -sf --resolve spoolman.lauckserv.net:443:192.168.39.100 "$url")
+     if [ -n "$a" ] && [ "$a" = "$b" ]; then echo "same       $t"; else echo "DIFFERENT  $t"; fi
+   done
+   ```
+
+4. On the domain controller, add an A record `spoolman` in `lauckserv.net` to
+   192.168.39.100. When this prints that address, open Spoolman and check it:
+
+   ```bash
+   getent hosts spoolman.lauckserv.net
+   ```
+
+**Going back:** delete the DNS record. Changes made since the move are only in the
+new one.
+
+**Afterwards:** when it has worked for a week or so, remove `apps/internal/spoolman`,
+which deletes the old one. Check first that its data is kept or archived.
