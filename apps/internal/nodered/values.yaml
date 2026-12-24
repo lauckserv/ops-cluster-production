@@ -1,6 +1,8 @@
 controllers:
   node-red:
     enabled: true
+    # Moved to int. Its volume stays until the old one is removed.
+    replicas: 0
     containers:
       node-red:
         image:
